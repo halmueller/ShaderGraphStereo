@@ -28,6 +28,7 @@ There are two app targets, each with its own scheme: "SG Stereo revised" and "SG
 - `StereoView` loads `ShaderGraphMaterial` named `/Root/StereoImage` from `StereoMaker.usda` (local RealityKitContent package)
 - Sets `LeftImage` and `RightImage` parameters with `TextureResource` objects
 - Scales a plane `ModelEntity` based on right image aspect ratio
+- Keep the `GeometryReader` in both `StereoView` versions even though `geometry` is unused: without it, the image moves toward the viewer and looks larger (checked on the visionOS 27.3 simulator)
 - In `StereoView_revised.swift` only, entity name is set to `imagePair.id`; the `update:` closure early-exits if name matches (avoids redundant reloads on window resize)
 
 ### Two versions of `StereoView`
@@ -46,7 +47,6 @@ visionOS 2.2.
 
 ### Dead code in `StereoView_revised.swift`
 - `@Environment(\.openWindow) var openWindow` (line 19) — never called
-- `GeometryReader { geometry in` wrapper (lines 25, 45) — `geometry` never referenced; causes greedy layout expansion
 - `let _ = Self._printChanges()` (line 29) — debug API, logs to stdout on every body evaluation; remove before shipping
 - `@State private var leftTexture` / `@State private var rightTexture` (lines 16–17) — declared but never assigned (local `let` constants shadow them in `updateStereo`); wire them up as part of the async texture-loading fix or remove
 
