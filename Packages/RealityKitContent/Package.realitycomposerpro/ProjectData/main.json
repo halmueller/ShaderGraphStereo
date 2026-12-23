@@ -8,5 +8,9 @@
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Scene.usda" : "26DBAE76-5DD8-47B6-A085-1B4ADA111097",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/StereoMaker.usda" : "D2DBC65D-E937-4C38-B021-EBED20E1BB92",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/procedural_sphere_grid.usda" : "1CBF3893-ABFD-408C-8B91-045BFD257808"
+  },
+  "projectID" : -5743618814257179810,
+  "uuidToIntID" : {
+    "D2DBC65D-E937-4C38-B021-EBED20E1BB92" : -5129986103677659128
   }
 }
