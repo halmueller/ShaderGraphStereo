@@ -69,7 +69,7 @@ extension StereoView {
                     planeWidth = planeSideLength
                     planeHeight = planeSideLength * aspectRatio
                 } else {
-                    planeWidth = planeSideLength * aspectRatio
+                    planeWidth = planeSideLength / aspectRatio
                     planeHeight = planeSideLength
                 }
                 print("aspectRatio \(aspectRatio) texture w/h: \(rightTexture.width) \(rightTexture.height) plane w/h \(planeWidth) \(planeHeight)")

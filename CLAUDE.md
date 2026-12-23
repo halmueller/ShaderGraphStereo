@@ -43,7 +43,6 @@ visionOS 2.2.
 
 ### Bugs
 - **`TextureResource` load blocks render thread** (`StereoView_revised.swift` `updateStereo`): `TextureResource.load(named:)` is the synchronous overload, called from the `update:` closure which runs on the render thread. Move texture loading into a `.task(id: imagePair.id)` modifier using the async overload; store results in `@State var leftTexture` / `@State var rightTexture`; the `update:` closure should only apply already-loaded textures to the material.
-- **Aspect ratio inversion for portrait images** (`StereoView_revised.swift:71–73`): the portrait branch sets `planeWidth = planeSideLength * aspectRatio` (too wide) and `planeHeight = planeSideLength` (too short). Should be `planeWidth = planeSideLength / aspectRatio`.
 
 ### Dead code in `StereoView_revised.swift`
 - `@Environment(\.openWindow) var openWindow` (line 19) — never called
