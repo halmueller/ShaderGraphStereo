@@ -11,11 +11,11 @@ ShaderGraphStereo is a visionOS sample app demonstrating stereoscopic image rend
 Xcode project, no Makefile. Build via Xcode or `xcodebuild`:
 
 ```bash
-xcodebuild -project "ShaderGraph Stereo.xcodeproj" -scheme "ShaderGraph Stereo" \
+xcodebuild -project "ShaderGraph Stereo.xcodeproj" -scheme "SG Stereo revised" \
   -destination 'platform=visionOS Simulator,name=Apple Vision Pro' build
 ```
 
-No tests are configured.
+There are two app targets, each with its own scheme: "SG Stereo revised" and "SG Stereo simple". No tests are configured.
 
 ## Architecture
 
@@ -28,22 +28,21 @@ No tests are configured.
 - `StereoView` loads `ShaderGraphMaterial` named `/Root/StereoImage` from `StereoMaker.usda` (local RealityKitContent package)
 - Sets `LeftImage` and `RightImage` parameters with `TextureResource` objects
 - Scales a plane `ModelEntity` based on right image aspect ratio
-- Entity name is set to `imagePair.id`; the `update:` closure early-exits if name matches (avoids redundant reloads on window resize)
+- In `StereoView_revised.swift` only, entity name is set to `imagePair.id`; the `update:` closure early-exits if name matches (avoids redundant reloads on window resize)
+
+### Two versions of `StereoView`
+`StereoView_simple.swift` and `StereoView_revised.swift` both define `struct StereoView` on purpose. Each belongs to only one target ("SG Stereo simple" and "SG Stereo revised"), so they do not conflict. The README compares the two; keep both files.
 
 ### Dependencies (SPM)
 - **RealityKitContent** — local package at `Packages/RealityKitContent/` providing `StereoMaker.usda`
 
 ### Deployment target
-visionOS 2.0.
+visionOS 2.2.
 
 ## Known Issues & Fix Plan
 
-### Compile error (blocks build)
-- **Duplicate `struct StereoView`**: Both `StereoView_revised.swift` and `StereoView_simple.swift` define `struct StereoView` and are both in the Xcode Compile Sources phase. Remove `StereoView_simple.swift` from the target (or delete it). The revised file is strictly better — it has the `imagePair.id` early-exit guard.
-
 ### Bugs
 - **`TextureResource` load blocks render thread** (`StereoView_revised.swift` `updateStereo`): `TextureResource.load(named:)` is the synchronous overload, called from the `update:` closure which runs on the render thread. Move texture loading into a `.task(id: imagePair.id)` modifier using the async overload; store results in `@State var leftTexture` / `@State var rightTexture`; the `update:` closure should only apply already-loaded textures to the material.
-- **`TextureResource` memory leak** (`StereoView_revised.swift:78`, marked `// !!!: Replacing the materials array leaks memory`): old textures are abandoned when the image changes. Storing them in `@State` (see above) gives ARC the opportunity to release old values when replaced.
 - **Aspect ratio inversion for portrait images** (`StereoView_revised.swift:71–73`): the portrait branch sets `planeWidth = planeSideLength * aspectRatio` (too wide) and `planeHeight = planeSideLength` (too short). Should be `planeWidth = planeSideLength / aspectRatio`.
 
 ### Dead code in `StereoView_revised.swift`
@@ -52,8 +51,9 @@ visionOS 2.0.
 - `let _ = Self._printChanges()` (line 29) — debug API, logs to stdout on every body evaluation; remove before shipping
 - `@State private var leftTexture` / `@State private var rightTexture` (lines 16–17) — declared but never assigned (local `let` constants shadow them in `updateStereo`); wire them up as part of the async texture-loading fix or remove
 
-### Dead file
-- `StereoView_simple.swift` — superseded by `StereoView_revised.swift`; causes compile error (see above); delete
+### Texture leak (historical)
+- Code comments and the README describe texture leaks when images change. The README reports them fixed as of visionOS 2.2. Cycling images on the visionOS 27.3 simulator (December 2026, ~98 texture loads) showed no growth in either target. Not re-tested on device.
+- When measuring in the simulator, watch the `SimMetalHost` process; texture memory does not appear in the app's own footprint.
 
 ### Type system gap
 - `StereoPair` defines a free `==` operator (line 22) but does not declare `: Equatable` conformance; add `Equatable` to the struct declaration so the type works in generic contexts
