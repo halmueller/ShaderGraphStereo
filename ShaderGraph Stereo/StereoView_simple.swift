@@ -56,7 +56,6 @@ extension StereoView {
                 let rightTexture = try TextureResource.load(named: imagePair.rightImageName)
                 try stereoMaterial.setParameter(name: "RightImage", value: .textureResource(rightTexture))
                 
-                // TODO: This locks us in to one aspect ratio, that of the first image viewed. Hardcode this, or perhaps tweak the Plane's transform to match varying aspect ratios.
                 let planeWidth: Float
                 let planeHeight: Float
                 let aspectRatio =  Float(rightTexture.height)/Float(rightTexture.width)
@@ -73,11 +72,11 @@ extension StereoView {
                 if let imagePlane = content.entities.first as? ModelEntity {
                     // !!!: Replacing the materials array leaks memory. It leaks more on device.
                     imagePlane.model?.materials = [stereoMaterial]
+                    // Image pairs vary in shape, so resize the plane to match the new one.
+                    imagePlane.model?.mesh = .generatePlane(width: planeWidth, height: planeHeight)
                 } else {
-                    // FIXME: we keep this Plane Entity around for duration of the View, without resizing, even if images vary in size.
                     let newPlane = ModelEntity(mesh: .generatePlane(width: planeWidth, height: planeHeight))
                     newPlane.model?.materials = [stereoMaterial]
-                    // TODO: try adjusting the transform to match image aspect.
                     // Z value of 0 produces terrible Z fighting
                     newPlane.transform.translation = [0, 0, 0.01]
                     content.add(newPlane)
